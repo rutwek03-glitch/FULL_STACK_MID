@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Stack Exam Prep Hub | CO1 – CO3</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+    /* Fade animation for page transitions */
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: pageFade 0.28s ease-out;
+    }
+    /* Code block styling */
+    pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    /* Hide scrollbar for horizontal sub-tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Persistent Top Navbar -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand -->
+        <button onclick="navigate('home')" class="flex items-center gap-3 text-left focus:outline-none group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40 font-mono font-bold text-slate-950 text-sm">
+            &lt;/&gt;
+          </div>
+          <div>
+            <div class="font-bold text-white tracking-tight leading-none group-hover:text-emerald-400 transition">FS Exam Hub</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">45 Marks · CO1–CO3</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+          <!-- Populated dynamically by JS -->
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-1">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="app-content" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Current Page Renders Here -->
+  </main>
+
+  <!-- Toast Notification (for Copy / Progress) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl shadow-emerald-950/50 transition-all">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/50 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>Full Stack Development Exam Revision · 3 Sections × 15 Marks = 45 Marks</div>
+      <div>Progress &amp; quiz scores are saved locally in your browser.</div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION DATA, ROUTER & COMPONENTS      -->
+  <!-- ========================================== -->
+  <script>
+    // ------------------------------------------
+    // 1. STATE & LOCALSTORAGE
+    // ------------------------------------------
+    const STORAGE_KEY = 'fs_exam_hub_state_v1';
+
+    const PAGES = [
+      { id: 'home', label: 'Home' },
+      { id: 'co1', label: 'CO1: HTML5' },
+      { id: 'co1-test', label: 'CO1 Test' },
+      { id: 'co2', label: 'CO2: CSS' },
+      { id: 'co2-test', label: 'CO2 Test' },
+      { id: 'co3', label: 'CO3: JS & API' },
+      { id: 'co3-test', label: 'CO3 Test' }
+    ];
+
+    let state = {
+      currentPage: 'home',
+      subTabs: {
+        co1: 'semantic',
+        co2: 'boxmodel',
+        co3: 'parking'
+      },
+      visited: { co1: false, co2: false, co3: false },
+      scores: {
+        co1: null, // { score, total }
+        co2: null,
+        co3: null
+      },
+      // Active quiz session state (in-memory)
+      quiz: {
+        co1: { answers: {}, submitted: false },
+        co2: { answers: {}, submitted: false },
+        co3: { answers: {}, submitted: false }
+      }
+    };
+
+    // Load saved progress from localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.visited) state.visited = parsed.visited;
+          if (parsed.scores) state.scores = parsed.scores;
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          visited: state.visited,
+          scores: state.scores
+        }));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function resetProgress() {
+      state.visited = { co1: false, co2: false, co3: false };
+      state.scores = { co1: null, co2: null, co3: null };
+      state.quiz = {
+        co1: { answers: {}, submitted: false },
+        co2: { answers: {}, submitted: false },
+        co3: { answers: {}, submitted: false }
+      };
+      saveState();
+      showToast('Progress reset successfully');
+      render();
+    }
+
+    // ------------------------------------------
+    // 2. QUIZ QUESTION BANKS (6 MCQs per CO)
+    // ------------------------------------------
+    const QUIZZES = {
+      co1: {
+        title: 'CO1 Test: HTML5 & Web Foundations',
+        subtitle: '6 Questions · Covers Semantic HTML, Tables, Media, Form Validation, URL & HTTP',
+        questions: [
+          {
+            q: 'Which HTML5 semantic element should be used only ONCE per page to wrap the dominant content?',
+            options: ['<section>', '<article>', '<main>', '<aside>'],
+            correct: 2,
+            exp: '<main> represents the dominant, unique content of the page body and should be used only once per page.'
+          },
+          {
+            q: 'In an HTML table, if a cell uses rowspan="2", what must you do in the next row (<tr>)?',
+            options: [
+              'Add an empty <td></td> placeholder',
+              'Omit the <td> for that column because it is already occupied',
+              'Use colspan="2" on the next cell',
+              'Repeat the same <td> text'
+            ],
+            correct: 1,
+            exp: 'When rowspan="2" merges vertically into the next row, that column slot is already occupied—do not write another <td> for it.'
+          },
+          {
+            q: 'Which attribute is MANDATORY on a <form> tag when uploading files via <input type="file">?',
+            options: [
+              'method="get"',
+              'accept=".pdf"',
+              'enctype="multipart/form-data"',
+              'novalidate'
+            ],
+            correct: 2,
+            exp: 'enctype="multipart/form-data" encodes binary file data properly so the server receives the uploaded file.'
+          },
+          {
+            q: 'Which HTML attribute ensures a mobile number matches exactly 10 digits starting with 6–9?',
+            options: [
+              'minlength="10"',
+              'pattern="[6-9][0-9]{9}"',
+              'accept="0-9"',
+              'max="10"'
+            ],
+            correct: 1,
+            exp: 'The pattern attribute validates input against a regular expression. [6-9][0-9]{9} matches a 10-digit number starting with 6, 7, 8, or 9.'
+          },
+          {
+            q: 'Inside a <picture> element, what happens if none of the <source> media conditions match?',
+            options: [
+              'The browser displays a broken image icon',
+              'The browser falls back to the <img> element inside <picture>',
+              'The first <source> is forced to load',
+              'The page throws an HTML error'
+            ],
+            correct: 1,
+            exp: 'The browser checks <source> tags from top to bottom and always falls back to the <img> tag if no conditions match.'
+          },
+          {
+            q: 'What is the default port and security feature of HTTPS compared to HTTP?',
+            options: [
+              'Port 80, plain text',
+              'Port 8443, compressed text',
+              'Port 443, encrypted via TLS certificate',
+              'Port 21, password protected'
+            ],
+            correct: 2,
+            exp: 'HTTPS uses port 443 and encrypts data using TLS with a server certificate (HTTP uses port 80 in plain text).'
+          }
+        ]
+      },
+      co2: {
+        title: 'CO2 Test: Advanced CSS & Responsive Design',
+        subtitle: '6 Questions · Covers Box Model, Specificity, Margin Collapsing & CSS Grid',
+        questions: [
+          {
+            q: 'A box has width:300px; padding:20px; border:5px; margin:10px;. What is its box width (excluding margin) in content-box mode?',
+            options: ['300px', '325px', '350px', '370px'],
+            correct: 2,
+            exp: 'In content-box (default), padding and border add to width on both left & right: 300 + (2×20) + (2×5) = 350px.'
+          },
+          {
+            q: 'With the same box (width:300px; padding:20px; border:5px; margin:10px;), what is its TOTAL width including left & right margin in border-box mode?',
+            options: ['300px', '320px', '350px', '370px'],
+            correct: 1,
+            exp: 'In border-box, padding and border fit inside 300px. Adding left & right margin (2×10px = 20px) gives 320px.'
+          },
+          {
+            q: 'Two stacked vertical blocks have margin-bottom: 30px (top) and margin-top: 20px (bottom). What is the gap between them?',
+            options: ['50px', '10px', '30px', '20px'],
+            correct: 2,
+            exp: 'Because of margin collapsing, adjacent vertical margins combine into the larger margin: max(30px, 20px) = 30px.'
+          },
+          {
+            q: 'Which CSS selector specificity ranking is ordered from HIGHEST to LOWEST?',
+            options: [
+              '#id > inline > .class > element',
+              'inline > #id > .class > element',
+              'element > .class > #id > inline',
+              'inline > .class > #id > element'
+            ],
+            correct: 1,
+            exp: 'Specificity priority is: inline style > #id selector > .class selector > element tag selector.'
+          },
+          {
+            q: 'In CSS Grid, what is the difference between justify-items and justify-content?',
+            options: [
+              'justify-items aligns each item inside its own cell; justify-content positions the whole set of columns in the container',
+              'justify-items is vertical; justify-content is horizontal',
+              'They are identical aliases',
+              'justify-content only works on Flexbox, never Grid'
+            ],
+            correct: 0,
+            exp: 'justify-items aligns individual items inside their own grid cells horizontally, while justify-content moves the entire grid track group.'
+          },
+          {
+            q: 'Which type of CSS is the BEST choice for a 40-page hotel booking website and why?',
+            options: [
+              'Inline CSS, because it has highest specificity',
+              'Internal CSS, because each page stays independent',
+              'External CSS, because one file styles all pages, is cached, and updates site-wide',
+              'None of the above'
+            ],
+            correct: 2,
+            exp: 'External CSS keeps all 40 pages consistent, allows browser caching for speed, and lets one edit update the entire site.'
+          }
+        ]
+      },
+      co3: {
+        title: 'CO3 Test: JavaScript, DOM & Async API',
+        subtitle: '6 Questions · Covers DOM, map/filter/reduce, Form Validation & fetch/try/catch',
+        questions: [
+          {
+            q: 'Which DOM method retrieves the text a user typed into an <input id="vehicle"> element?',
+            options: [
+              'document.getElementById("vehicle").innerHTML',
+              'document.getElementById("vehicle").value',
+              'document.getElementById("vehicle").textContent',
+              'document.query("vehicle").val()'
+            ],
+            correct: 1,
+            exp: 'Form input fields store user-entered text in the .value property.'
+          },
+          {
+            q: 'Which array method processes all elements in a shopping cart and returns a SINGLE value (like subtotal)?',
+            options: ['map()', 'filter()', 'forEach()', 'reduce()'],
+            correct: 3,
+            exp: 'reduce() accumulates every item into one single output value (e.g., sum of price × qty).'
+          },
+          {
+            q: 'Why do we add the novalidate attribute to a <form> when writing custom JavaScript validation?',
+            options: [
+              'It disables JavaScript validation',
+              'It stops default browser validation popups so our JS validation runs instead',
+              'It prevents the form from ever submitting',
+              'It makes all fields optional'
+            ],
+            correct: 1,
+            exp: 'novalidate turns off the browser’s native HTML5 popups so your custom JS error messages and classList borders display cleanly.'
+          },
+          {
+            q: 'In onsubmit="return validateForm()", what happens when validateForm() returns false?',
+            options: [
+              'The page reloads immediately',
+              'Form submission is blocked / prevented',
+              'The form clears all inputs',
+              'An alert popup appears'
+            ],
+            correct: 1,
+            exp: 'Returning false from an onsubmit handler cancels the form submission.'
+          },
+          {
+            q: 'When using fetch("weather.json"), what does response.ok indicate?',
+            options: [
+              'The JSON file has no syntax errors',
+              'The HTTP status code is in the success range 200–299',
+              'The user is online',
+              'The array has at least 3 items'
+            ],
+            correct: 1,
+            exp: 'response.ok is true when the server returns an HTTP status between 200 and 299.'
+          },
+          {
+            q: 'In a try / catch / finally block, when does the finally block execute?',
+            options: [
+              'Only when fetch() succeeds',
+              'Only when an error is thrown',
+              'Always—whether the request succeeds or fails',
+              'Never inside an async function'
+            ],
+            correct: 2,
+            exp: 'The finally block runs unconditionally after try and catch finish, making it ideal for cleanup or logging.'
+          }
+        ]
+      }
+    };
+
+    // ------------------------------------------
+    // 3. UTILITIES (HTML Escape, Copy, Toast)
+    // ------------------------------------------
+    function esc(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function codeBlock(title, lang, rawCode) {
+      const id = 'code_' + Math.random().toString(36).slice(2, 9);
+      return `
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900 shadow-lg my-4">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800/90 border-b border-slate-700/70">
+            <div class="flex items-center gap-2">
+              <span class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </span>
+              <span class="text-xs font-mono text-slate-300 ml-2">${title}</span>
+            </div>
+            <button onclick="copyCode('${id}')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-emerald-600 text-xs font-medium text-slate-100 transition active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+              Copy
+            </button>
+          </div>
+          <pre class="p-4 overflow-x-auto text-emerald-100"><code id="${id}">${esc(rawCode.trim())}</code></pre>
+        </div>
+      `;
+    }
+
+    function copyCode(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed—select manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toast-msg');
+      m.textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2200);
+    }
+
+    // ------------------------------------------
+    // 4. NAVIGATION
+    // ------------------------------------------
+    function navigate(pageId) {
+      state.currentPage = pageId;
+      if (pageId === 'co1' || pageId === 'co2' || pageId === 'co3') {
+        state.visited[pageId] = true;
+        saveState();
+      }
+      document.getElementById('mobile-nav').classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setSubTab(co, tabId) {
+      state.subTabs[co] = tabId;
+      render();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function renderNav() {
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+
+      const buildItem = (p, mobile = false) => {
+        const active = state.currentPage === p.id;
+        const isTest = p.id.endsWith('-test');
+        const base = mobile
+          ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-between'
+          : 'px-3 py-1.5 rounded-xl text-xs lg:text-sm font-medium transition flex items-center gap-1.5';
+        const style = active
+          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
+
+        let badge = '';
+        if (isTest) {
+          const coKey = p.id.replace('-test', '');
+          if (state.scores[coKey]) {
+            badge = `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">${state.scores[coKey].score}/${state.scores[coKey].total}</span>`;
+          }
+        }
+        return `<button onclick="navigate('${p.id}')" class="${base} ${style}"><span>${p.label}</span>${badge}</button>`;
+      };
+
+      dNav.innerHTML = PAGES.map(p => buildItem(p, false)).join('');
+      mNav.innerHTML = PAGES.map(p => buildItem(p, true)).join('');
+    }
+
+    function pageFooterNav(prevId, prevLabel, nextId, nextLabel) {
+      return `
+        <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          ${prevId
+            ? `<button onclick="navigate('${prevId}')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition flex items-center justify-center gap-2">← ${prevLabel}</button>`
+            : `<div></div>`}
+          ${nextId
+            ? `<button onclick="navigate('${nextId}')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2">${nextLabel} →</button>`
+            : `<div></div>`}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 5. PAGE: HOME / OVERVIEW
+    // ------------------------------------------
+    function renderHome() {
+      const completedTests = ['co1', 'co2', 'co3'].filter(k => state.scores[k] !== null).length;
+      const visitedCount = ['co1', 'co2', 'co3'].filter(k => state.visited[k]).length;
+      const totalScore = ['co1', 'co2', 'co3'].reduce((s, k) => s + (state.scores[k]?.score || 0), 0);
+      const totalPossible = 18;
+      const progressPct = Math.round(((visitedCount + completedTests) / 6) * 100);
+
+      const card = (coKey, num, title, marks, desc, topics) => {
+        const sc = state.scores[coKey];
+        const vis = state.visited[coKey];
+        return `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition p-6 flex flex-col justify-between shadow-xl">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-mono font-semibold border border-emerald-500/30">SECTION ${num} · ${marks}M</span>
+                ${sc
+                  ? `<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">Test: ${sc.score}/${sc.total}</span>`
+                  : vis
+                    ? `<span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300">Revised</span>`
+                    : `<span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Not started</span>`}
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2">${title}</h3>
+              <p class="text-sm text-slate-400 mb-4">${desc}</p>
+              <ul class="space-y-1.5 mb-6 text-xs text-slate-300">
+                ${topics.map(t => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${t}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="navigate('${coKey}')" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Study ${coKey.toUpperCase()}</button>
+              <button onclick="navigate('${coKey}-test')" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-sm font-medium border border-slate-700 transition">${sc ? 'Retake Test' : 'Take Test'}</button>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="page-enter space-y-8">
+          <!-- Hero -->
+          <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/60 border border-slate-800 p-6 sm:p-10 shadow-2xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Exam Pattern: 3 Sections × 15 Marks = 45 Marks
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+                  Full Stack Development <span class="text-emerald-400">Exam Prep Hub</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Revise <strong>CO1, CO2, and CO3</strong> as separate focused pages—complete with visual SVG diagrams, copyable scenario programs, key exam definitions, and a 6-question MCQ test after each section.
+                </p>
+              </div>
+              <!-- Progress Summary Box -->
+              <div class="min-w-[260px] rounded-2xl bg-slate-950/80 border border-slate-800 p-5">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span>Overall Revision Progress</span>
+                  <span class="font-mono text-emerald-400 font-bold">${progressPct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+                  <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width:${progressPct}%"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-center">
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <div class="text-xl font-bold font-mono text-white">${completedTests}/3</div>
+                    <div class="text-[11px] text-slate-400">Tests Done</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <div class="text-xl font-bold font-mono text-emerald-400">${totalScore}/${totalPossible}</div>
+                    <div class="text-[11px] text-slate-400">Quiz Score</div>
+                  </div>
+                </div>
+                <button onclick="resetProgress()" class="mt-3 w-full text-[11px] text-slate-400 hover:text-rose-400 transition">Reset Saved Progress</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 CO Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${card('co1', '1', 'HTML5 & Web Foundations', '15',
+              'Structure pages semantically, build merged tables, embed media, validate forms, and master URL & HTTP fundamentals.',
+              ['Semantic Layout Wireframe', 'Tables (rowspan & colspan)', 'Media (<picture>, <video>, <audio>)', 'Form Validation & Grouping', 'URL Anatomy & HTTP vs HTTPS'])}
+            ${card('co2', '2', 'Advanced CSS & Grid', '15',
+              'Calculate Box Model widths accurately, resolve CSS specificity conflicts, and build responsive Grid layouts.',
+              ['Box Model (content vs border-box)', 'Margin Collapsing Demo', 'Inline / Internal / External CSS', 'Specificity Hierarchy Pyramid', 'Exam Seating & Hospital Grids'])}
+            ${card('co3', '3', 'JavaScript, DOM & API', '15',
+              'Manipulate the DOM, transform arrays with map/filter/reduce, validate forms with regex, and fetch JSON safely.',
+              ['Smart Parking DOM Tree', 'Shopping Cart (map/filter/reduce)', 'Gym Registration Regex Validation', 'Weather Dashboard Async Fetch', 'try / catch / finally Lifecycle'])}
+          </div>
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 6. PAGE: CO1 (HTML5 & Web Foundations)
+    // ------------------------------------------
+    function renderCO1() {
+      const tabs = [
+        { id: 'semantic', label: '1. Semantic Layout' },
+        { id: 'tables', label: '2. Tables' },
+        { id: 'media', label: '3. Media Tags' },
+        { id: 'forms', label: '4. Form Validation' },
+        { id: 'url', label: '5. URL & HTTP' }
+      ];
+      const active = state.subTabs.co1;
+
+      const tabBar = tabs.map(t => `
+        <button onclick="setSubTab('co1','${t.id}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition ${active === t.id ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/40' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}">
+          ${t.label}
+        </button>
+      `).join('');
+
+      let body = '';
+
+      if (active === 'semantic') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: Semantic Page Wireframe</h3>
+              <p class="text-xs text-slate-400 mb-4">Campus News Portal structure using meaningful HTML5 landmarks instead of generic &lt;div&gt; tags.</p>
+              <svg viewBox="0 0 420 295" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+                <!-- header -->
+                <rect x="10" y="10" width="400" height="38" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text x="210" y="34" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="13" font-weight="600">&lt;header&gt; Logo · Campus News</text>
+                <!-- nav -->
+                <rect x="10" y="56" width="400" height="32" rx="8" fill="#1e293b" stroke="#14b8a6" stroke-width="1.5"/>
+                <text x="210" y="77" text-anchor="middle" fill="#99f6e4" font-family="JetBrains Mono" font-size="12">&lt;nav&gt; Home · News · Events · Contact</text>
+                <!-- main -->
+                <rect x="10" y="96" width="275" height="145" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="22" y="115" fill="#7dd3fc" font-family="JetBrains Mono" font-size="12" font-weight="600">&lt;main&gt; (use ONLY once)</text>
+                <!-- section 1 -->
+                <rect x="22" y="124" width="251" height="58" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <text x="32" y="140" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">&lt;section&gt; Latest News</text>
+                <rect x="32" y="147" width="110" height="27" rx="4" fill="#334155"/>
+                <text x="87" y="164" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">&lt;article&gt;</text>
+                <rect x="152" y="147" width="110" height="27" rx="4" fill="#334155"/>
+                <text x="207" y="164" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="10">&lt;article&gt;</text>
+                <!-- section 2 -->
+                <rect x="22" y="189" width="251" height="42" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <text x="32" y="205" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">&lt;section&gt; Upcoming Events</text>
+                <rect x="32" y="210" width="230" height="15" rx="3" fill="#334155"/>
+                <text x="147" y="221" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="9">&lt;article&gt; Tech Fest 2026</text>
+                <!-- aside -->
+                <rect x="295" y="96" width="115" height="145" rx="8" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+                <text x="352" y="138" text-anchor="middle" fill="#c7d2fe" font-family="JetBrains Mono" font-size="12" font-weight="600">&lt;aside&gt;</text>
+                <text x="352" y="164" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Notices</text>
+                <text x="352" y="184" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Trending</text>
+                <!-- footer -->
+                <rect x="10" y="249" width="400" height="36" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+                <text x="210" y="272" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="12">&lt;footer&gt; © 2026 Campus News</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+              <h3 class="text-lg font-bold text-white">3 Reasons Semantic Tags Beat &lt;div&gt;</h3>
+              <ul class="space-y-3 text-sm text-slate-300">
+                <li class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-400">1. Accessibility:</strong> Screen readers announce landmarks so users can jump straight to <code>&lt;nav&gt;</code> or <code>&lt;main&gt;</code>.</li>
+                <li class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-400">2. SEO:</strong> Search engines understand page structure and importance better.</li>
+                <li class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-400">3. Maintainability:</strong> Much easier to read than dozens of nested <code>&lt;div&gt;</code> elements.</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-teal-950/40 border border-teal-800/50 text-xs text-teal-200">
+                <strong>Bonus Tag:</strong> Use <code>&lt;time datetime="2026-12-05"&gt;5 Dec 2026&lt;/time&gt;</code> for machine-readable event dates.
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Campus News Portal (CO1 Scenario 4)', 'html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus News</title>
+</head>
+<body>
+  <header>
+    <h1>Campus News</h1>
+  </header>
+  <nav>
+    <a href="index.html">Home</a> |
+    <a href="news.html">News</a> |
+    <a href="events.html">Events</a> |
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main>
+    <section>
+      <h2>Latest News</h2>
+      <article>
+        <h3>Hackathon Winners Announced</h3>
+        <p>Posted on <time datetime="2026-12-05">5 Dec 2026</time></p>
+        <p>Team Byte Force won the 24-hour college hackathon.</p>
+      </article>
+      <article>
+        <h3>Library Timings Extended</h3>
+        <p>The library will stay open until 9 PM during exams.</p>
+      </article>
+    </section>
+    <section>
+      <h2>Upcoming Events</h2>
+      <article>
+        <h3>Tech Fest 2026</h3>
+        <p>Starts on <time datetime="2026-12-20">20 Dec 2026</time>.</p>
+      </article>
+    </section>
+    <aside>
+      <h2>Notices</h2>
+      <ul>
+        <li>Semester fee due on 20 Dec</li>
+        <li>Mid-term timetable released</li>
+      </ul>
+    </aside>
+  </main>
+  <footer>
+    <p>&copy; 2026 Campus News</p>
+  </footer>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'tables') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: rowspan &amp; colspan Merge</h3>
+              <p class="text-xs text-slate-400 mb-4">Notice how occupied slots are NOT repeated in the next row.</p>
+              <svg viewBox="0 0 420 220" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+                <!-- Train rowspan=2 -->
+                <rect x="10" y="15" width="95" height="76" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text x="57" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Train</text>
+                <text x="57" y="66" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10">rowspan="2"</text>
+                <!-- Timings colspan=2 -->
+                <rect x="111" y="15" width="198" height="35" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="210" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Timings (colspan="2")</text>
+                <!-- Arrival / Departure -->
+                <rect x="111" y="56" width="96" height="35" rx="6" fill="#1e293b" stroke="#64748b"/>
+                <text x="159" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">Arrival</text>
+                <rect x="213" y="56" width="96" height="35" rx="6" fill="#1e293b" stroke="#64748b"/>
+                <text x="261" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">Departure</text>
+                <!-- Days rowspan=2 -->
+                <rect x="315" y="15" width="95" height="76" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text x="362" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Days</text>
+                <text x="362" y="66" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10">rowspan="2"</text>
+                <!-- Body rows -->
+                <rect x="10" y="99" width="95" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="57" y="121" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">12701</text>
+                <rect x="111" y="99" width="96" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="159" y="121" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">06:10</text>
+                <rect x="213" y="99" width="96" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="261" y="121" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">06:15</text>
+                <!-- Daily rowspan=2 -->
+                <rect x="315" y="99" width="95" height="72" rx="5" fill="#312e81" stroke="#818cf8" stroke-width="1.5"/>
+                <text x="362" y="131" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Daily</text>
+                <text x="362" y="149" text-anchor="middle" fill="#c7d2fe" font-family="JetBrains Mono" font-size="10">rowspan="2"</text>
+                <!-- Row 2 -->
+                <rect x="10" y="137" width="95" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="57" y="159" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">12702</text>
+                <rect x="111" y="137" width="96" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="159" y="159" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">18:40</text>
+                <rect x="213" y="137" width="96" height="34" rx="5" fill="#1e293b" stroke="#475569"/>
+                <text x="261" y="159" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="12">18:45</text>
+                <!-- tfoot colspan=4 -->
+                <rect x="10" y="179" width="400" height="30" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="1.2"/>
+                <text x="210" y="199" text-anchor="middle" fill="#fecaca" font-size="11">Note: Platform numbers may change (colspan="4")</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-3">Table Tags &amp; Attributes</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-xs uppercase bg-slate-800 text-emerald-300">
+                    <tr><th class="px-3 py-2 rounded-l-lg">Tag / Attribute</th><th class="px-3 py-2 rounded-r-lg">Purpose</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 text-slate-300">
+                    <tr><td class="px-3 py-2 font-mono text-xs text-teal-300">&lt;caption&gt;</td><td class="px-3 py-2">Gives a title to the table</td></tr>
+                    <tr><td class="px-3 py-2 font-mono text-xs text-teal-300">&lt;thead&gt;, &lt;tbody&gt;, &lt;tfoot&gt;</td><td class="px-3 py-2">Groups header, body, and footer rows</td></tr>
+                    <tr><td class="px-3 py-2 font-mono text-xs text-teal-300">rowspan</td><td class="px-3 py-2">Merges cells vertically across rows</td></tr>
+                    <tr><td class="px-3 py-2 font-mono text-xs text-teal-300">colspan</td><td class="px-3 py-2">Merges cells horizontally across columns</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mt-4 p-3 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200">
+                <strong>Exam Trick:</strong> Whenever a cell has <code>rowspan="2"</code>, skip writing a <code>&lt;td&gt;</code> for that column in the next row!
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Railway Timetable (CO1 Scenario 2)', 'html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Train Timetable</title>
+  <style>
+    table { border-collapse: collapse; width: 60%; }
+    th, td { border: 1px solid black; padding: 8px; text-align: center; }
+    th { background-color: #d9ebe6; }
+  </style>
+</head>
+<body>
+  <h2>Express Train Timetable</h2>
+  <table>
+    <caption>Weekly Timetable</caption>
+    <thead>
+      <tr>
+        <th rowspan="2">Train</th>
+        <th colspan="2">Timings</th>
+        <th rowspan="2">Days</th>
+      </tr>
+      <tr>
+        <th>Arrival</th>
+        <th>Departure</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>12701</td>
+        <td>06:10</td>
+        <td>06:15</td>
+        <td rowspan="2">Daily</td>
+      </tr>
+      <tr>
+        <td>12702</td>
+        <td>18:40</td>
+        <td>18:45</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">Note: Platform numbers may change</td>
+      </tr>
+    </tfoot>
+  </table>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'media') {
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="font-mono text-emerald-400 font-bold mb-1">&lt;picture&gt;</div>
+              <p class="text-xs text-slate-300">Switches images based on screen width via <code>&lt;source media="..."&gt;</code>; always ends with fallback <code>&lt;img&gt;</code>.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="font-mono text-teal-400 font-bold mb-1">&lt;video&gt;</div>
+              <p class="text-xs text-slate-300">Use <code>controls</code>, <code>poster</code>, <code>width="400"</code>, multiple <code>&lt;source&gt;</code> formats (mp4/webm), and fallback text.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="font-mono text-sky-400 font-bold mb-1">&lt;audio&gt;</div>
+              <p class="text-xs text-slate-300">Use <code>controls</code>, <code>loop</code>, mp3/ogg <code>&lt;source&gt;</code> tags, and fallback text for older browsers.</p>
+            </div>
+          </div>
+          ${codeBlock('Tasty Tales Recipe Page (CO1 Scenario 1)', 'html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasty Tales</title>
+</head>
+<body>
+  <h1>Tasty Tales</h1>
+  <h2>Paneer Tikka</h2>
+  <picture>
+    <source media="(max-width: 600px)" srcset="tikka-small.jpg">
+    <img src="tikka-large.jpg" alt="Plate of paneer tikka" width="600">
+  </picture>
+
+  <h2>Cooking Tutorial</h2>
+  <figure>
+    <video width="400" controls poster="tutorial.jpg" preload="metadata">
+      <source src="tutorial.mp4" type="video/mp4">
+      <source src="tutorial.webm" type="video/webm">
+      Your browser does not support video.
+    </video>
+    <figcaption>Step-by-step tutorial</figcaption>
+  </figure>
+
+  <h2>Kitchen Music</h2>
+  <audio controls loop>
+    <source src="kitchen.mp3" type="audio/mpeg">
+    <source src="kitchen.ogg" type="audio/ogg">
+    Your browser does not support audio.
+  </audio>
+
+  <p><a href="index.html">Back to Home</a></p>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'forms') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-4">
+            <h3 class="text-lg font-bold text-white mb-3">Validation &amp; Grouping Cheat Sheet</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">enctype="multipart/form-data"</code><p class="text-slate-400 mt-1">Mandatory on &lt;form&gt; for uploading files.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">&lt;fieldset&gt; + &lt;legend&gt;</code><p class="text-slate-400 mt-1">Groups related inputs inside a labeled border box.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">pattern="[6-9][0-9]{9}"</code><p class="text-slate-400 mt-1">Regex check for 10-digit Indian mobile numbers.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">required minlength="3"</code><p class="text-slate-400 mt-1">Blocks empty values or short strings.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">min / max / step</code><p class="text-slate-400 mt-1">Sets numeric bounds and increment steps.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">accept=".pdf,.docx"</code><p class="text-slate-400 mt-1">Restricts allowed file types in the picker.</p></div>
+            </div>
+          </div>
+          ${codeBlock('Job Application Form (CO1 Scenario 3)', 'html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Application Form</title>
+</head>
+<body>
+  <h2>Job Application Form</h2>
+  <form action="apply.html" method="post" enctype="multipart/form-data">
+    <fieldset>
+      <legend>Personal Details</legend>
+      <label for="n">Full name:</label>
+      <input type="text" id="n" name="name" required minlength="3"><br><br>
+
+      <label for="m">Mobile:</label>
+      <input type="tel" id="m" name="mobile" pattern="[6-9][0-9]{9}"
+             title="Enter a 10-digit mobile number" required><br><br>
+
+      <label for="e">Email:</label>
+      <input type="email" id="e" name="email" required><br><br>
+
+      <label for="u">Portfolio:</label>
+      <input type="url" id="u" name="site" placeholder="https://">
+    </fieldset>
+
+    <fieldset>
+      <legend>Job Details</legend>
+      <label for="s">Expected salary:</label>
+      <input type="number" id="s" name="salary" min="10000" max="500000" step="1000"><br><br>
+
+      <label for="x">Experience (years):</label>
+      <input type="range" id="x" name="exp" min="0" max="20" value="2"><br><br>
+
+      <label for="r">Resume:</label>
+      <input type="file" id="r" name="resume" accept=".pdf,.docx" required>
+    </fieldset><br>
+
+    <input type="checkbox" required> I confirm the details are correct<br><br>
+    <input type="submit" value="Apply">
+  </form>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'url') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-6">
+            <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: URL Anatomy Breakdown</h3>
+            <p class="text-xs text-slate-400 mb-4">Every part of a URL explained with color-coded segments.</p>
+            <svg viewBox="0 0 760 140" class="w-full h-auto rounded-xl bg-slate-950 p-3 border border-slate-800">
+              <!-- URL segments -->
+              <rect x="10" y="18" width="76" height="40" rx="6" fill="#064e3b" stroke="#10b981"/>
+              <text x="48" y="43" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="13">https://</text>
+              <text x="48" y="84" text-anchor="middle" fill="#10b981" font-size="11" font-weight="600">Scheme</text>
+              <text x="48" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">Protocol</text>
+
+              <rect x="92" y="18" width="150" height="40" rx="6" fill="#0c4a6e" stroke="#38bdf8"/>
+              <text x="167" y="43" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="13">library.city.gov</text>
+              <text x="167" y="84" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">Host</text>
+              <text x="167" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">DNS → IP</text>
+
+              <rect x="248" y="18" width="60" height="40" rx="6" fill="#4c1d95" stroke="#a78bfa"/>
+              <text x="278" y="43" text-anchor="middle" fill="#ddd6fe" font-family="JetBrains Mono" font-size="13">:8443</text>
+              <text x="278" y="84" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600">Port</text>
+              <text x="278" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">Server port</text>
+
+              <rect x="314" y="18" width="132" height="40" rx="6" fill="#78350f" stroke="#fbbf24"/>
+              <text x="380" y="43" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="13">/books/search</text>
+              <text x="380" y="84" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">Path</text>
+              <text x="380" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">Resource</text>
+
+              <rect x="452" y="18" width="205" height="40" rx="6" fill="#881337" stroke="#fb7185"/>
+              <text x="554" y="43" text-anchor="middle" fill="#fecdd3" font-family="JetBrains Mono" font-size="12">?title=html&amp;lang=en</text>
+              <text x="554" y="84" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="600">Query String</text>
+              <text x="554" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">name=value pairs</text>
+
+              <rect x="663" y="18" width="87" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="706" y="43" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="13">#results</text>
+              <text x="706" y="84" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Fragment</text>
+              <text x="706" y="100" text-anchor="middle" fill="#94a3b8" font-size="9">Page anchor</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-3">HTTP vs HTTPS</h3>
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-slate-800 text-emerald-300">
+                  <tr><th class="px-3 py-2">Feature</th><th class="px-3 py-2">HTTP</th><th class="px-3 py-2">HTTPS</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr><td class="px-3 py-2 font-medium">Port</td><td class="px-3 py-2 font-mono">80</td><td class="px-3 py-2 font-mono text-emerald-400">443</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Data</td><td class="px-3 py-2">Plain text</td><td class="px-3 py-2 text-emerald-400">Encrypted (TLS)</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Certificate</td><td class="px-3 py-2">Not required</td><td class="px-3 py-2">Required</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Use Case</td><td class="px-3 py-2">General pages</td><td class="px-3 py-2">Login, payments</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-3">Common HTTP Status Codes</h3>
+              <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/50"><span class="font-mono font-bold text-emerald-400">200 OK</span><span class="text-slate-300">Request successful</span></div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-sky-950/40 border border-sky-800/50"><span class="font-mono font-bold text-sky-400">301 Moved Permanently</span><span class="text-slate-300">Page moved to new URL</span></div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-950/40 border border-amber-800/50"><span class="font-mono font-bold text-amber-400">404 Not Found</span><span class="text-slate-300">Resource does not exist</span></div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-950/40 border border-rose-800/50"><span class="font-mono font-bold text-rose-400">500 Server Error</span><span class="text-slate-300">Server failed to process</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="page-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Section 1 · 15 Marks</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white">CO1: HTML5 &amp; Web Foundations</h1>
+            </div>
+            <button onclick="navigate('co1-test')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/40 transition">
+              Take CO1 Test →
+            </button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">${tabBar}</div>
+          <div>${body}</div>
+          ${pageFooterNav('home', 'Home Dashboard', 'co1-test', 'Take CO1 Test')}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 7. PAGE: CO2 (Advanced CSS & Grid)
+    // ------------------------------------------
+    function renderCO2() {
+      const tabs = [
+        { id: 'boxmodel', label: '1. Box Model' },
+        { id: 'specificity', label: '2. CSS Types & Specificity' },
+        { id: 'seating', label: '3. Grid: Exam Seating' },
+        { id: 'hospital', label: '4. Grid: Hospital' }
+      ];
+      const active = state.subTabs.co2;
+      const tabBar = tabs.map(t => `
+        <button onclick="setSubTab('co2','${t.id}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition ${active === t.id ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/40' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}">
+          ${t.label}
+        </button>
+      `).join('');
+
+      let body = '';
+      if (active === 'boxmodel') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: CSS Box Model</h3>
+              <p class="text-xs text-slate-400 mb-4">width: 300px · padding: 20px · border: 5px · margin: 10px</p>
+              <svg viewBox="0 0 420 260" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+                <!-- Margin -->
+                <rect x="20" y="16" width="380" height="228" rx="10" fill="#451a03" stroke="#fbbf24" stroke-dasharray="6,4" stroke-width="1.5"/>
+                <text x="210" y="34" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="11">MARGIN: 10px (outside border)</text>
+                <!-- Border -->
+                <rect x="46" y="44" width="328" height="172" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="4"/>
+                <text x="210" y="62" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono" font-size="11">BORDER: 5px</text>
+                <!-- Padding -->
+                <rect x="74" y="72" width="272" height="118" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text x="210" y="92" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="11">PADDING: 20px</text>
+                <!-- Content -->
+                <rect x="108" y="102" width="204" height="62" rx="4" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="210" y="130" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="600">CONTENT</text>
+                <text x="210" y="148" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="11">width: 300px</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+              <h3 class="text-lg font-bold text-white">Width Calculation (7M Question)</h3>
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-slate-800 text-emerald-300">
+                  <tr><th class="px-3 py-2">Mode</th><th class="px-3 py-2">Box Width</th><th class="px-3 py-2">+ Margin</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr>
+                    <td class="px-3 py-2.5 font-mono text-xs text-sky-300">content-box<br><span class="text-slate-500">(default)</span></td>
+                    <td class="px-3 py-2.5 font-mono">300+40+10 = <strong class="text-white">350px</strong></td>
+                    <td class="px-3 py-2.5 font-mono"><strong class="text-emerald-400">370px</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-mono text-xs text-emerald-300">border-box</td>
+                    <td class="px-3 py-2.5 font-mono">Fixed = <strong class="text-white">300px</strong></td>
+                    <td class="px-3 py-2.5 font-mono"><strong class="text-emerald-400">320px</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200 leading-relaxed">
+                <strong>Margin Collapsing:</strong> When two vertical blocks touch, their top and bottom margins combine into the <strong>larger</strong> one instead of adding together. A <code>30px</code> bottom margin above a <code>20px</code> top margin gives a <strong>30px</strong> gap—not 50px.
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Box Model & Margin Collapsing Demo (CO2 Scenario 1)', 'html', `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .a, .b {
+      width: 300px;
+      padding: 20px;
+      border: 5px solid black;
+      margin: 10px;
+      background-color: lightblue;
+    }
+    .b { box-sizing: border-box; background-color: lightgreen; }
+    .m1 { margin-bottom: 30px; background-color: yellow; }
+    .m2 { margin-top: 20px; background-color: orange; }
+  </style>
+</head>
+<body>
+  <div class="a">content-box: 350px wide</div>
+  <div class="b">border-box: exactly 300px wide</div>
+  <div class="m1">Section 1 (margin-bottom: 30px)</div>
+  <div class="m2">Section 2 (margin-top: 20px)</div>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'specificity') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: Specificity Pyramid</h3>
+              <p class="text-xs text-slate-400 mb-4">Higher layers always override lower layers when rules conflict.</p>
+              <svg viewBox="0 0 400 220" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+                <polygon points="200,15 150,62 250,62" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+                <text x="200" y="50" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700">inline</text>
+
+                <polygon points="145,69 255,69 290,114 110,114" fill="#d97706" stroke="#fcd34d" stroke-width="1.5"/>
+                <text x="200" y="96" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="700">#id (e.g. #offer)</text>
+
+                <polygon points="105,121 295,121 335,166 65,166" fill="#0d9488" stroke="#5eead4" stroke-width="1.5"/>
+                <text x="200" y="149" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="700">.class (e.g. .price)</text>
+
+                <polygon points="60,173 340,173 380,210 20,210" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                <text x="200" y="196" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="13">element (e.g. p, h2)</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3 text-sm text-slate-300">
+              <h3 class="text-lg font-bold text-white">Key Concepts</h3>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-400">Cascade:</strong> Resolves conflicts by <em>importance → specificity → source order</em>.</div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-emerald-400">Inheritance:</strong> <code>color</code>, <code>font-family</code>, <code>line-height</code> pass to children; <code>margin</code>, <code>padding</code>, <code>border</code> do not.</div>
+              <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700/40 text-emerald-200">
+                <strong>Best for 40-page hotel site:</strong> <em>External CSS</em> — one file styles all pages, is cached by the browser, and one edit updates the entire site.
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Three Types of CSS (CO2 Scenario 4)', 'html', `<!DOCTYPE html>
+<html>
+<head>
+  <title>Types of CSS</title>
+  <!-- 3. External CSS -->
+  <link rel="stylesheet" href="hotel.css">
+  <!-- 2. Internal CSS -->
+  <style>
+    p { color: blue; }
+    .price { color: green; }
+    #offer { color: purple; }
+  </style>
+</head>
+<body>
+  <!-- 1. Inline CSS -->
+  <h2 style="color: red;">Hotel Sunrise</h2>
+  <p class="price" id="offer">Purple wins (#offer beats .price &amp; p)</p>
+  <p>This paragraph is blue (internal CSS).</p>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'seating') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-4">
+            <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: 5×4 Exam Hall Seating Grid</h3>
+            <p class="text-xs text-slate-400 mb-4">Seats 60×50px · row-gap: 10px · column-gap: 6px · Switches to 3 columns below 480px</p>
+            <div class="max-w-md mx-auto bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <div class="text-center text-xs font-mono tracking-widest text-emerald-400 border-b-2 border-emerald-500 pb-1 mb-3">SCREEN</div>
+              <div class="grid grid-cols-5 gap-x-1.5 gap-y-2.5 text-center font-mono text-xs">
+                ${['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','D1','D2','D3','D4','D5']
+                  .map(s => `<div class="py-2.5 rounded-lg bg-emerald-950/60 border border-emerald-600/50 text-emerald-200">${s}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Exam Hall Seating Chart CSS (CO2 Scenario 2)', 'css', `.seats {
+  display: grid;
+  grid-template-columns: repeat(5, 60px); /* 5 columns, 60px each */
+  grid-template-rows: repeat(4, 50px);    /* 4 rows, 50px each */
+  row-gap: 10px;
+  column-gap: 6px;
+  /* Shorthand: gap: 10px 6px; */
+  transition: row-gap 0.3s ease, column-gap 0.3s ease;
+}
+
+@media (max-width: 480px) {
+  .seats {
+    grid-template-columns: repeat(3, 60px);
+    grid-template-rows: repeat(7, 50px);
+    row-gap: 6px;
+    column-gap: 4px;
+  }
+}`)}
+        `;
+      } else if (active === 'hospital') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mb-4">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: 4×3 Hospital Grid</h3>
+              <p class="text-xs text-slate-400 mb-4">Notice spans 2 columns; Chart spans 2 rows.</p>
+              <div class="grid grid-cols-4 grid-rows-3 gap-2 text-center text-xs font-mono bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="col-span-2 py-4 rounded-lg bg-amber-950/70 border border-amber-500/60 text-amber-200 font-bold">Notice (span 2 cols)</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Beds</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Staff</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Doctors</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Labs</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Pharmacy</div>
+                <div class="row-span-2 flex items-center justify-center rounded-lg bg-teal-950/80 border border-teal-400/60 text-teal-200 font-bold">Chart<br>(span 2 rows)</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Alerts</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Billing</div>
+                <div class="py-4 rounded-lg bg-slate-800 border border-slate-700">Reports</div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-3">Item vs Content Alignment</h3>
+              <table class="w-full text-xs text-left">
+                <thead class="uppercase bg-slate-800 text-emerald-300">
+                  <tr><th class="px-3 py-2">Property</th><th class="px-3 py-2">Aligns...</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr><td class="px-3 py-2 font-mono text-teal-300">justify-items</td><td class="px-3 py-2">Each item inside its cell (horizontal)</td></tr>
+                  <tr><td class="px-3 py-2 font-mono text-teal-300">align-items</td><td class="px-3 py-2">Each item inside its cell (vertical)</td></tr>
+                  <tr><td class="px-3 py-2 font-mono text-sky-300">justify-content</td><td class="px-3 py-2">Whole set of columns (horizontal)</td></tr>
+                  <tr><td class="px-3 py-2 font-mono text-sky-300">align-content</td><td class="px-3 py-2">Whole set of rows (vertical)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          ${codeBlock('Hospital Ward Dashboard CSS (CO2 Scenario 3)', 'css', `.board {
+  display: grid;
+  grid-template-columns: repeat(4, 100px);
+  grid-template-rows: repeat(3, 80px);
+  gap: 10px;
+  transition: gap 0.3s ease;
+  width: 600px;
+  height: 360px;
+  justify-items: center;
+  align-items: center;
+  justify-content: center;
+  align-content: space-between;
+}
+
+.notice { grid-column: 1 / span 2; }
+.chart  { grid-column: 4; grid-row: 2 / 4; }
+
+@media (max-width: 600px) {
+  .board {
+    grid-template-columns: repeat(2, 100px);
+    grid-template-rows: none;
+    grid-auto-rows: 80px;
+    width: auto;
+    height: auto;
+    gap: 6px;
+    align-content: start;
+  }
+  .notice { grid-column: 1 / span 2; }
+  .chart  { grid-column: 1 / span 2; grid-row: auto; }
+}`)}
+        `;
+      }
+
+      return `
+        <div class="page-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Section 2 · 15 Marks</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white">CO2: Advanced CSS &amp; Responsive Design</h1>
+            </div>
+            <button onclick="navigate('co2-test')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/40 transition">
+              Take CO2 Test →
+            </button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">${tabBar}</div>
+          <div>${body}</div>
+          ${pageFooterNav('co1-test', 'CO1 Test', 'co2-test', 'Take CO2 Test')}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 8. PAGE: CO3 (JavaScript, DOM & Async API)
+    // ------------------------------------------
+    function renderCO3() {
+      const tabs = [
+        { id: 'parking', label: '1. Smart Parking (DOM)' },
+        { id: 'cart', label: '2. Shopping Cart (Arrays)' },
+        { id: 'gym', label: '3. Gym Validation' },
+        { id: 'weather', label: '4. Weather API (fetch)' }
+      ];
+      const active = state.subTabs.co3;
+      const tabBar = tabs.map(t => `
+        <button onclick="setSubTab('co3','${t.id}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition ${active === t.id ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/40' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}">
+          ${t.label}
+        </button>
+      `).join('');
+
+      let body = '';
+      if (active === 'parking') {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+              <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: DOM Tree</h3>
+              <p class="text-xs text-slate-400 mb-4">How JavaScript reaches inputs, buttons, and outputs via getElementById().</p>
+              <svg viewBox="0 0 400 200" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+                <line x1="200" y1="40" x2="200" y2="75" stroke="#475569" stroke-width="2"/>
+                <line x1="200" y1="105" x2="70" y2="145" stroke="#475569" stroke-width="2"/>
+                <line x1="200" y1="105" x2="200" y2="145" stroke="#475569" stroke-width="2"/>
+                <line x1="200" y1="105" x2="330" y2="145" stroke="#475569" stroke-width="2"/>
+
+                <rect x="145" y="14" width="110" height="30" rx="6" fill="#064e3b" stroke="#10b981"/>
+                <text x="200" y="34" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="12">document</text>
+
+                <rect x="150" y="75" width="100" height="30" rx="6" fill="#0c4a6e" stroke="#38bdf8"/>
+                <text x="200" y="95" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="12">&lt;body&gt;</text>
+
+                <rect x="15" y="145" width="110" height="38" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+                <text x="70" y="162" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">&lt;input&gt;</text>
+                <text x="70" y="176" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="9">.value</text>
+
+                <rect x="145" y="145" width="110" height="38" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+                <text x="200" y="162" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">&lt;button&gt;</text>
+                <text x="200" y="176" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">onclick</text>
+
+                <rect x="275" y="145" width="110" height="38" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+                <text x="330" y="162" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11">&lt;h3&gt;</text>
+                <text x="330" y="176" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">.innerHTML</text>
+              </svg>
+            </div>
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 text-sm text-slate-300 space-y-2">
+              <h3 class="text-lg font-bold text-white mb-2">5 Key Points for 7 Marks</h3>
+              <p>• <strong>DOM:</strong> Tree of HTML elements accessible via <code>getElementById()</code>.</p>
+              <p>• <strong>Event Handling:</strong> <code>onclick="allocate()"</code> triggers on click.</p>
+              <p>• <strong>Input Values:</strong> <code>.value</code> reads typed or selected values.</p>
+              <p>• <strong>Validation:</strong> <code>if...else</code> rejects empty inputs.</p>
+              <p>• <strong>Dynamic Output:</strong> <code>innerHTML</code> updates the result on screen.</p>
+            </div>
+          </div>
+          ${codeBlock('Smart Parking System (CO3 Scenario 4)', 'html', `<!DOCTYPE html>
+<html>
+<body>
+  <h2>Smart Parking System</h2>
+  Vehicle Number: <input id="vehicle"><br><br>
+  Vehicle Type:
+  <select id="type">
+    <option value="">Select Type</option>
+    <option>Car</option>
+    <option>Bike</option>
+    <option>Bus</option>
+  </select><br><br>
+  Parking Slot: <input id="slot"><br><br>
+  <button onclick="allocate()">Allocate Slot</button>
+  <h3 id="result"></h3>
+
+  <script>
+    function allocate() {
+      var v = document.getElementById("vehicle").value;
+      var t = document.getElementById("type").value;
+      var s = document.getElementById("slot").value;
+
+      if (v === "" || t === "" || s === "") {
+        document.getElementById("result").innerHTML = "Please enter all details!";
+      } else {
+        document.getElementById("result").innerHTML =
+          "Parking Allocated Successfully!<br>" +
+          "Vehicle Number: " + v + "<br>" +
+          "Vehicle Type: " + t + "<br>" +
+          "Parking Slot: " + s;
+      }
+    }
+  <\/script>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'cart') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-4">
+            <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: map() · filter() · reduce()</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs font-mono">
+              <div class="p-4 rounded-xl bg-slate-950 border border-emerald-700/50">
+                <div class="text-emerald-400 font-bold text-sm mb-2">map() — Transform</div>
+                <div class="text-slate-300">[Mouse, Keyboard, Monitor]</div>
+                <div class="text-slate-500 mt-1">Same length, new array</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-sky-700/50">
+                <div class="text-sky-400 font-bold text-sm mb-2">filter() — Select</div>
+                <div class="text-slate-300">[Mouse, Keyboard]</div>
+                <div class="text-slate-500 mt-1">Only category === "accessory"</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-amber-700/50">
+                <div class="text-amber-400 font-bold text-sm mb-2">reduce() — Combine</div>
+                <div class="text-slate-300">Subtotal: 11200 → Total: 13216</div>
+                <div class="text-slate-500 mt-1">Single value (+18% GST)</div>
+              </div>
+            </div>
+          </div>
+          ${codeBlock('Online Shopping Cart (CO3 Scenario 2)', 'html', `<!DOCTYPE html>
+<html>
+<body>
+  <h2>Shopping Cart</h2>
+  <h3>Item Names</h3><p id="names"></p>
+  <h3>Accessories</h3><div id="acc"></div>
+  <h3>Total with 18% GST</h3><p id="total"></p>
+
+  <script>
+    const cart = [
+      { name: "Mouse", price: 500, qty: 2, category: "accessory" },
+      { name: "Keyboard", price: 1200, qty: 1, category: "accessory" },
+      { name: "Monitor", price: 9000, qty: 1, category: "display" }
+    ];
+
+    // map(): item names
+    let names = cart.map(item => item.name);
+    document.getElementById("names").innerHTML = names.join(", ");
+
+    // filter(): only accessories
+    let accessories = cart.filter(item => item.category === "accessory");
+    let output = "";
+    accessories.forEach(item => {
+      output += item.name + " - " + item.price + " x " + item.qty + "<br>";
+    });
+    document.getElementById("acc").innerHTML = output;
+
+    // reduce(): total with 18% GST
+    let subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    let total = subtotal * 1.18;
+    document.getElementById("total").innerHTML =
+      "Subtotal: " + subtotal + " | Total: " + total;
+  <\/script>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'gym') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-4">
+            <h3 class="text-lg font-bold text-white mb-2">Key Validation Mechanics</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">novalidate</code><p class="text-slate-400 mt-1">Disables native browser tooltips so JS runs.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">return false</code><p class="text-slate-400 mt-1">Blocks form submission when invalid.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">regex.test()</code><p class="text-slate-400 mt-1">Checks email, mobile, and password patterns.</p></div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><code class="text-emerald-400">classList</code><p class="text-slate-400 mt-1">Toggles <code>.valid</code> (green) and <code>.invalid</code> (red).</p></div>
+            </div>
+          </div>
+          ${codeBlock('Gym Membership Registration Validation (CO3 Scenario 1)', 'html', `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    small { color: red; display: block; height: 16px; }
+    .invalid { border: 2px solid red; }
+    .valid { border: 2px solid green; }
+  </style>
+</head>
+<body>
+  <h2>Gym Membership Registration</h2>
+  <form action="success.html" method="get" onsubmit="return validateForm()" novalidate>
+    Name:<br><input type="text" id="name"><small id="name-err"></small>
+    Email:<br><input type="text" id="email"><small id="email-err"></small>
+    Mobile:<br><input type="text" id="mobile"><small id="mobile-err"></small>
+    Password:<br><input type="password" id="password"><small id="password-err"></small>
+    Confirm Password:<br><input type="password" id="confirm"><small id="confirm-err"></small>
+    <input type="submit" value="Join Now">
+  </form>
+
+  <script>
+    function check(id, ok, message) {
+      var input = document.getElementById(id);
+      var err = document.getElementById(id + "-err");
+      if (ok) {
+        err.innerHTML = "";
+        input.classList.remove("invalid");
+        input.classList.add("valid");
+      } else {
+        err.innerHTML = message;
+        input.classList.remove("valid");
+        input.classList.add("invalid");
+      }
+      return ok;
+    }
+
+    function validateForm() {
+      var name = document.getElementById("name").value;
+      var email = document.getElementById("email").value;
+      var mobile = document.getElementById("mobile").value;
+      var pw = document.getElementById("password").value;
+      var cf = document.getElementById("confirm").value;
+
+      var a = check("name", name.trim().length >= 3, "Name must have at least 3 letters");
+      var b = check("email", /^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email), "Enter a valid email");
+      var c = check("mobile", /^[6-9][0-9]{9}$/.test(mobile), "Mobile must be 10 digits");
+      var d = check("password", /^(?=.*[0-9])(?=.*[A-Z]).{8,}$/.test(pw), "Min 8 chars, 1 digit, 1 capital");
+      var e = check("confirm", pw === cf && cf !== "", "Passwords do not match");
+
+      return (a && b && c && d && e);
+    }
+  <\/script>
+</body>
+</html>`)}
+        `;
+      } else if (active === 'weather') {
+        body = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-4">
+            <h3 class="text-lg font-bold text-white mb-1">Visual Diagram: Async Fetch Lifecycle</h3>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs font-mono">
+              <span class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white">1. Click Get</span>
+              <span class="text-emerald-400">→</span>
+              <span class="px-3 py-2 rounded-lg bg-amber-950/60 border border-amber-600/50 text-amber-200">2. "Loading..."</span>
+              <span class="text-emerald-400">→</span>
+              <span class="px-3 py-2 rounded-lg bg-sky-950/60 border border-sky-600/50 text-sky-200">3. await fetch()</span>
+              <span class="text-emerald-400">→</span>
+              <span class="px-3 py-2 rounded-lg bg-emerald-950/60 border border-emerald-600/50 text-emerald-200">4. try / catch</span>
+              <span class="text-emerald-400">→</span>
+              <span class="px-3 py-2 rounded-lg bg-purple-950/60 border border-purple-600/50 text-purple-200">5. finally</span>
+            </div>
+          </div>
+          ${codeBlock('Weather Dashboard API Fetch (CO3 Scenario 3)', 'html', `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .card { display: inline-block; width: 90px; margin: 8px; padding: 12px;
+            background-color: #e0f2fe; border-radius: 8px; text-align: center; }
+    #status { color: red; }
+  </style>
+</head>
+<body>
+  <h2>Weather Dashboard</h2>
+  <input type="text" id="city" value="Chennai">
+  <button onclick="loadWeather()">Get Forecast</button>
+  <p id="status"></p>
+  <div id="cards"></div>
+
+  <script>
+    async function loadWeather() {
+      var status = document.getElementById("status");
+      var box = document.getElementById("cards");
+      status.innerHTML = "Loading...";
+
+      try {
+        let response = await fetch("weather.json");
+        if (!response.ok) {
+          throw new Error("Server error " + response.status);
+        }
+        let data = await response.json();
+
+        box.innerHTML = data.forecast.map(function (f) {
+          return "<div class='card'><h3>" + f.day + "</h3><p>" + f.temp + "°C</p></div>";
+        }).join("");
+        status.innerHTML = "";
+      } catch (error) {
+        box.innerHTML = "";
+        status.innerHTML = "Could not load weather. Please try again.";
+      } finally {
+        console.log("Request finished");
+      }
+    }
+  <\/script>
+</body>
+</html>`)}
+        `;
+      }
+
+      return `
+        <div class="page-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Section 3 · 15 Marks</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white">CO3: JavaScript, DOM &amp; Async API</h1>
+            </div>
+            <button onclick="navigate('co3-test')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/40 transition">
+              Take CO3 Test →
+            </button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">${tabBar}</div>
+          <div>${body}</div>
+          ${pageFooterNav('co2-test', 'CO2 Test', 'co3-test', 'Take CO3 Test')}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 9. INTERACTIVE QUIZ ENGINE (CO1, CO2, CO3)
+    // ------------------------------------------
+    function selectAnswer(coKey, qIndex, optIndex) {
+      if (state.quiz[coKey].submitted) return;
+      state.quiz[coKey].answers[qIndex] = optIndex;
+      render();
+    }
+
+    function submitQuiz(coKey) {
+      const qBank = QUIZZES[coKey].questions;
+      const ans = state.quiz[coKey].answers;
+      let score = 0;
+      qBank.forEach((q, i) => {
+        if (ans[i] === q.correct) score++;
+      });
+      state.quiz[coKey].submitted = true;
+      state.scores[coKey] = { score, total: qBank.length };
+      saveState();
+      showToast(`${coKey.toUpperCase()} Test Submitted: ${score}/${qBank.length}`);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retakeQuiz(coKey) {
+      state.quiz[coKey] = { answers: {}, submitted: false };
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuizPage(coKey, prevId, prevLabel, nextId, nextLabel) {
+      const quizData = QUIZZES[coKey];
+      const session = state.quiz[coKey];
+      const answeredCount = Object.keys(session.answers).length;
+      const total = quizData.questions.length;
+
+      let summaryBanner = '';
+      if (session.submitted) {
+        const sc = state.scores[coKey];
+        const pct = Math.round((sc.score / sc.total) * 100);
+        summaryBanner = `
+          <div class="mb-6 rounded-2xl p-6 bg-gradient-to-r from-emerald-950/90 to-teal-950/80 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono text-emerald-300 uppercase tracking-wider mb-1">Test Completed</div>
+              <div class="text-2xl font-extrabold text-white">You scored ${sc.score} / ${sc.total} (${pct}%)</div>
+              <div class="text-sm text-emerald-200/80 mt-1">Review the explanations below for every question.</div>
+            </div>
+            <button onclick="retakeQuiz('${coKey}')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 text-sm font-semibold transition">
+              Retake Test
+            </button>
+          </div>
+        `;
+      }
+
+      const questionsHtml = quizData.questions.map((item, qIdx) => {
+        const chosen = session.answers[qIdx];
+        const isCorrect = chosen === item.correct;
+        return `
+          <div class="rounded-2xl bg-slate-900 border ${session.submitted ? (isCorrect ? 'border-emerald-500/50' : 'border-rose-500/50') : 'border-slate-800'} p-5 shadow-lg">
+            <div class="flex items-start gap-3 mb-4">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-800 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">${qIdx + 1}</span>
+              <h3 class="text-base font-semibold text-white leading-snug">${item.q}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${item.options.map((opt, oIdx) => {
+                let btnStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600';
+                if (!session.submitted && chosen === oIdx) {
+                  btnStyle = 'bg-emerald-600/20 border-emerald-500 text-emerald-200';
+                } else if (session.submitted) {
+                  if (oIdx === item.correct) {
+                    btnStyle = 'bg-emerald-600/25 border-emerald-500 text-emerald-200';
+                  } else if (chosen === oIdx && oIdx !== item.correct) {
+                    btnStyle = 'bg-rose-600/25 border-rose-500 text-rose-200';
+                  }
+                }
+                return `
+                  <button onclick="selectAnswer('${coKey}', ${qIdx}, ${oIdx})" class="text-left p-3.5 rounded-xl border text-sm transition flex items-center gap-2.5 ${btnStyle}">
+                    <span class="w-5 h-5 shrink-0 rounded-full border border-current flex items-center justify-center text-[10px] font-mono">${String.fromCharCode(65 + oIdx)}</span>
+                    <span>${esc(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${session.submitted ? `
+              <div class="mt-4 p-3.5 rounded-xl text-xs leading-relaxed ${isCorrect ? 'bg-emerald-950/50 text-emerald-200 border border-emerald-800/50' : 'bg-rose-950/40 text-rose-200 border border-rose-800/50'}">
+                <strong>${isCorrect ? 'Correct!' : 'Explanation:'}</strong> ${esc(item.exp)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="page-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <span class="text-xs font-mono text-teal-400 uppercase tracking-wider">Checkpoint Quiz</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white">${quizData.title}</h1>
+              <p class="text-sm text-slate-400 mt-1">${quizData.subtitle}</p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
+              Answered: <span class="text-emerald-400 font-bold">${answeredCount}/${total}</span>
+            </div>
+          </div>
+
+          ${summaryBanner}
+          <div class="space-y-5">${questionsHtml}</div>
+
+          ${!session.submitted ? `
+            <div class="mt-6 flex justify-end">
+              <button onclick="submitQuiz('${coKey}')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-xl shadow-emerald-950/50 transition">
+                Submit Test &amp; Check Score
+              </button>
+            </div>
+          ` : ''}
+
+          ${pageFooterNav(prevId, prevLabel, nextId, nextLabel)}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // 10. MAIN RENDER LOOP
+    // ------------------------------------------
+    function render() {
+      renderNav();
+      const container = document.getElementById('app-content');
+      switch (state.currentPage) {
+        case 'home': container.innerHTML = renderHome(); break;
+        case 'co1': container.innerHTML = renderCO1(); break;
+        case 'co1-test': container.innerHTML = renderQuizPage('co1', 'co1', 'Back to CO1', 'co2', 'Continue to CO2'); break;
+        case 'co2': container.innerHTML = renderCO2(); break;
+        case 'co2-test': container.innerHTML = renderQuizPage('co2', 'co2', 'Back to CO2', 'co3', 'Continue to CO3'); break;
+        case 'co3': container.innerHTML = renderCO3(); break;
+        case 'co3-test': container.innerHTML = renderQuizPage('co3', 'co3', 'Back to CO3', 'home', 'View Home Summary'); break;
+        default: container.innerHTML = renderHome();
+      }
+    }
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+    });
+  </script>
+</body>
+</html>
